@@ -181,6 +181,7 @@ function AuthContextProvider(props) {
                     }
                 })
                 history.push("/playlists/");
+                return true;
             } else {
                 authReducer({
                     type: AuthActionType.LOGIN_USER,
@@ -190,9 +191,11 @@ function AuthContextProvider(props) {
                         errorMessage: responseData.errorMessage
                     }
                 })
+                return false;
             }
         } catch (error) {
             console.error("Network error during demo login:", error);
+            return false;
         }
     }
 

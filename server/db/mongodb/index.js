@@ -133,10 +133,10 @@ class MongoDatabaseManager extends DatabaseManager {
         const { playlistName, userName, songTitle, songArtist, songYear } = searchCriteria;
         const hasSearch = playlistName || userName || songTitle || songArtist || songYear;
 
-        let sort = { name: 1 };
-        if (sortCriteria === 'Playlist Name (Z-A)') sort = { name: -1 };
-        else if (sortCriteria === 'User Name (A-Z)') sort = { ownerName: 1 };
-        else if (sortCriteria === 'User Name (Z-A)') sort = { ownerName: -1 };
+        let sort = { name: 1, _id: 1 };
+        if (sortCriteria === 'Playlist Name (Z-A)') sort = { name: -1, _id: 1 };
+        else if (sortCriteria === 'User Name (A-Z)') sort = { ownerName: 1, name: 1, _id: 1 };
+        else if (sortCriteria === 'User Name (Z-A)') sort = { ownerName: -1, name: 1, _id: 1 };
 
         let playlists;
         if (!hasSearch && !userEmail) {
@@ -171,10 +171,17 @@ class MongoDatabaseManager extends DatabaseManager {
             playlists = await Playlist.find(filter).populate('songs').sort(sort);
         }
 
+        const comparePlaylistNames = (a, b) =>
+            a.name.localeCompare(b.name) || String(a._id).localeCompare(String(b._id));
+
         if (sortCriteria === 'Listeners (High-Low)') {
-            playlists.sort((a, b) => b.listenerIds.length - a.listenerIds.length);
+            playlists.sort((a, b) =>
+                b.listenerIds.length - a.listenerIds.length || comparePlaylistNames(a, b)
+            );
         } else if (sortCriteria === 'Listeners (Low-High)') {
-            playlists.sort((a, b) => a.listenerIds.length - b.listenerIds.length);
+            playlists.sort((a, b) =>
+                a.listenerIds.length - b.listenerIds.length || comparePlaylistNames(a, b)
+            );
         }
 
         return playlists;

@@ -1,4 +1,4 @@
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { GlobalStoreContext } from '../store';
 import AuthContext from '../auth';
 import SearchMenu from './SearchMenu';
@@ -15,14 +15,11 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 export default function PlaylistsScreen() {
     const { store } = useContext(GlobalStoreContext);
     const { auth } = useContext(AuthContext);
+    const [sortCriteria, setSortCriteria] = useState("User Name (A-Z)");
 
     useEffect(() => {
-        store.setSortCriteria("User Name (A-Z)");
-    }, []);
-
-    useEffect(() => {
-        store.loadPlaylists();
-    }, [store.searchCriteria, store.sortCriteria]);
+        store.loadPlaylists(store.searchCriteria, sortCriteria);
+    }, [store.searchCriteria, sortCriteria]);
 
     useEffect(() => {
         return () => {
@@ -42,7 +39,7 @@ export default function PlaylistsScreen() {
     };
 
     const handleSort = (sortCriteria) => {
-        store.setSortCriteria(sortCriteria);
+        setSortCriteria(sortCriteria);
     };
 
     const handleNewPlaylist = () => {
@@ -118,7 +115,7 @@ export default function PlaylistsScreen() {
                     <SortMenu
                         sortOptions={playlistSortOptions}
                         onSort={handleSort}
-                        currentSortValue={store.sortCriteria}
+                        currentSortValue={sortCriteria}
                     />
                     <Typography variant="h6" sx={{ color: '#393646' }}>{store.playlists ? store.playlists.length : 0} Playlists</Typography>
                 </Box>

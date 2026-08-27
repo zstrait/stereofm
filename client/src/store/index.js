@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useRef, useState } from 'react'
 import { useHistory } from 'react-router-dom'
 import { jsTPS } from "jstps"
 import storeRequestSender from './requests'
@@ -38,6 +38,7 @@ const CurrentModal = {
 }
 
 function GlobalStoreContextProvider(props) {
+    const latestPlaylistRequest = useRef(0);
     const [store, setStore] = useState({
         currentModal: CurrentModal.NONE,
         playlists: [],
@@ -249,20 +250,20 @@ function GlobalStoreContextProvider(props) {
         }
     }
 
-    store.loadPlaylists = function () {
-        async function asyncLoadPlaylists() {
-            const response = await storeRequestSender.getPlaylists(store.searchCriteria, store.sortCriteria);
-            if (response.status === 200) {
-                const responseData = await response.json();
+    store.loadPlaylists = async function (searchCriteria = store.searchCriteria, sortCriteria = store.sortCriteria) {
+        const requestId = ++latestPlaylistRequest.current;
+        const response = await storeRequestSender.getPlaylists(searchCriteria, sortCriteria);
+        if (response.status === 200) {
+            const responseData = await response.json();
+            if (requestId === latestPlaylistRequest.current) {
                 storeReducer({
                     type: GlobalStoreActionType.LOAD_PLAYLISTS,
                     payload: responseData.data
                 });
-            } else {
-                console.log("FAILED TO GET PLAYLISTS");
             }
+        } else {
+            console.log("FAILED TO GET PLAYLISTS");
         }
-        asyncLoadPlaylists();
     }
 
     store.addSongToPlaylist = function (playlistId, songId) {
